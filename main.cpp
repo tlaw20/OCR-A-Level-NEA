@@ -8,7 +8,7 @@ int main() {
     InitWindow(screenWidth, screenHeight, "Main Game");
     SetTargetFPS(30);
 
-    ChangeDirectory(GetApplicationDirectory)()
+    ChangeDirectory(GetApplicationDirectory());
     Texture2D sprite = LoadTexture("assets/player.png");
 
     SetTextureFilter(sprite, TEXTURE_FILTER_POINT);
