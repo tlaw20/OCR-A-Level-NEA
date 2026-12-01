@@ -5,10 +5,10 @@ int main() {
     const int screenWidth  = 1920;
     const int screenHeight = 1080;
 
-    InitWindow(screenWidth, screenHeight, "Main Game")
-    SetTargetFPS(30)
+    InitWindow(screenWidth, screenHeight, "Main Game");
+    SetTargetFPS(30);
 
-    ChangeDirectory(GetApplicationDirectory)
+    ChangeDirectory(GetApplicationDirectory)()
     Texture2D sprite = LoadTexture("assets/player.png");
 
     SetTextureFilter(sprite, TEXTURE_FILTER_POINT);
@@ -38,6 +38,8 @@ int main() {
         if (moveX > 0.0f) facingRight = true;
         if (moveX < 0.0f) facingRight = false;
 
+        player.x += moveX * speed * dt;
+
         if (player.x < 0) player.x = 0;
         if (player.y < 0) player.y = 0;
         if (player.x + player.width  > screenWidth)  player.x = screenWidth  - player.width;
@@ -66,5 +68,4 @@ int main() {
     UnloadTexture(sprite);   // free the picture's memory
     CloseWindow();
     return 0;
-}
 }
