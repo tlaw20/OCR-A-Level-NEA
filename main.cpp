@@ -2,15 +2,18 @@
 #include <cmath>
 
 int main() {
-    const int screenWidth  = 1920;
-    const int screenHeight = 1080;
 
-    InitWindow(screenWidth, screenHeight, "Main Game");
+    InitWindow(1280, 720, "Main Game");
     SetTargetFPS(30);
+
+    ToggleBorderlessWindowed();
+    const int monitor = GetCurrentMonitor();
+    const int monitorWidth = GetMonitorWidth(monitor);
+    const int monitorHeight = GetMonitorHeight(monitor);
 
     ChangeDirectory(GetApplicationDirectory());
     Texture2D sprite = LoadTexture("assets/player.png");
-    Texture2D background = LoadTexture("assets/back.png");
+    Texture2D background = LoadTexture("assets/background.png");
 
     SetTextureFilter(sprite, TEXTURE_FILTER_POINT);
     const bool backgroundLoaded = (background.id != 0);
@@ -21,8 +24,8 @@ int main() {
     const float playerHeight = spriteLoaded ? sprite.height * scale : 50.0f;
 
     Rectangle player = {
-        screenWidth  / 2.0f - playerWidth  / 2.0f,   // x
-        screenHeight / 2.0f - playerHeight / 2.0f,   // y
+        monitorWidth  / 2.0f - playerWidth  / 2.0f,   // x
+        monitorHeight / 2.0f - playerHeight / 2.0f,   // y
         playerWidth,
         playerHeight
     };
@@ -31,6 +34,12 @@ int main() {
     bool facingRight = true; 
 
     while (!WindowShouldClose()) { 
+
+        const int screenWidth  = GetScreenWidth();
+        const int screenHeight = GetScreenHeight();
+
+        if (IsKeyPressed(KEY_F11)) ToggleBorderlessWindowed();
+
         float dt = GetFrameTime();
 
         float moveX = 0.0f;
