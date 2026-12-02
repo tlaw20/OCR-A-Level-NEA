@@ -10,8 +10,10 @@ int main() {
 
     ChangeDirectory(GetApplicationDirectory());
     Texture2D sprite = LoadTexture("assets/player.png");
+    Texture2D background = LoadTexture("assets/back.png");
 
     SetTextureFilter(sprite, TEXTURE_FILTER_POINT);
+    const bool backgroundLoaded = (background.id != 0);
     const bool spriteLoaded = (sprite.id != 0);
 
     const float scale = 1.0f;
@@ -45,27 +47,39 @@ int main() {
         if (player.x + player.width  > screenWidth)  player.x = screenWidth  - player.width;
         if (player.y + player.height > screenHeight) player.y = screenHeight - player.height;
 
-         BeginDrawing();
+        BeginDrawing();
             ClearBackground(RAYWHITE);
 
+            // 1) Background first, so everything after it is drawn on top.
+            //    It is stretched to fill the whole window, whatever size the picture is.
+            if (backgroundLoaded) {
+                Rectangle bgSource = { 0.0f, 0.0f, (float)background.width, (float)background.height };
+                Rectangle bgDest   = { 0.0f, 0.0f, (float)screenWidth, (float)screenHeight };
+                DrawTexturePro(background, bgSource, bgDest, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
+            } else {
+                DrawText("Could not load assets/back.png", 10, 10, 20, RED);
+            }
+
+            // 2) Then the player sprite, drawn where the player currently is
             if (spriteLoaded) {
+                // A negative width flips the picture so it faces left
                 Rectangle source = {
                     0.0f, 0.0f,
                     facingRight ? (float)sprite.width : -(float)sprite.width,
                     (float)sprite.height
                 };
-                // Draw that picture so it fills the player's rectangle
                 DrawTexturePro(sprite, source, player, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
             } else {
                 // Fallback so you can see something is wrong: a blue box and a message
                 DrawRectangleRec(player, BLUE);
-                DrawText("Could not load assets/player.png", 10, 40, 20, RED);
+                DrawText("Could not load assets/sprite.png", 10, 40, 20, RED);
             }
-
         EndDrawing();
     }
 
-    UnloadTexture(sprite);   // free the picture's memory
+    // ---------- Cleanup: free the pictures' memory ----------
+    UnloadTexture(background);
+    UnloadTexture(sprite);
     CloseWindow();
     return 0;
 }
