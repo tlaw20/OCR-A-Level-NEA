@@ -6,7 +6,7 @@ int main() {
     const float gameWidth  = 1920.0f;
     const float gameHeight = 1080.0f;
 
-    SetConfigFlags(FLAG_WINDOW_RESIZABLE)
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(1280, 720, "Main Game");
     SetTargetFPS(30);
 
