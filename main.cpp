@@ -3,6 +3,7 @@
 
 int main() {
 
+
     const float gameWidth  = 1920.0f;
     const float gameHeight = 1080.0f;
 
@@ -24,9 +25,14 @@ int main() {
     const float playerWidth  = spriteLoaded ? sprite.width  * scale : 50.0f;
     const float playerHeight = spriteLoaded ? sprite.height * scale : 50.0f;
 
+    const float bandEdges[] = { 0.0f, 486.0f, 810.0f, 885.0f, 971.0f, 1080.0f };
+    const int walkBand = 3;
+
+    const float feetY = (bandEdges[walkBand - 1] + bandEdges[walkBand]) / 2.0f;
+
     Rectangle player = {
         gameWidth  / 2.0f - playerWidth  / 2.0f,   // x
-        gameHeight / 2.0f - playerHeight / 2.0f,   // y
+        feetY - playerHeight,
         playerWidth,
         playerHeight
     };
@@ -36,8 +42,8 @@ int main() {
 
     while (!WindowShouldClose()) { 
 
-        const int screenWidth  = GetScreenWidth();
-        const int screenHeight = GetScreenHeight();
+//        const int screenWidth  = GetScreenWidth();
+//        const int screenHeight = GetScreenHeight();
 
         if (IsKeyPressed(KEY_F11)) ToggleBorderlessWindowed();
 
@@ -68,7 +74,7 @@ int main() {
         camera.target = Vector2{ 0.0f, 0.0f };
 
         BeginDrawing();
-           ClearBackground(BLACK);   // shows as black bars if the window's shape differs from the game's
+            ClearBackground(BLACK);   // shows as black bars if the window's shape differs from the game's
 
             BeginMode2D(camera);      // everything drawn until EndMode2D is scaled to fit the window
 
@@ -96,6 +102,7 @@ int main() {
                 DrawRectangleRec(player, BLUE);
                 DrawText("Could not load assets/sprite.png", 10, 40, 20, RED);
             }
+
             EndMode2D();
         EndDrawing();
     }
