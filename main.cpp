@@ -3,13 +3,14 @@
 
 int main() {
 
+    const float gameWidth  = 1920.0f;
+    const float gameHeight = 1080.0f;
+
+    SetConfigFlags(FLAG_WINDOW_RESIZABLE)
     InitWindow(1280, 720, "Main Game");
     SetTargetFPS(30);
 
     ToggleBorderlessWindowed();
-    const int monitor = GetCurrentMonitor();
-    const int monitorWidth = GetMonitorWidth(monitor);
-    const int monitorHeight = GetMonitorHeight(monitor);
 
     ChangeDirectory(GetApplicationDirectory());
     Texture2D sprite = LoadTexture("assets/player.png");
@@ -24,8 +25,8 @@ int main() {
     const float playerHeight = spriteLoaded ? sprite.height * scale : 50.0f;
 
     Rectangle player = {
-        monitorWidth  / 2.0f - playerWidth  / 2.0f,   // x
-        monitorHeight / 2.0f - playerHeight / 2.0f,   // y
+        gameWidth  / 2.0f - playerWidth  / 2.0f,   // x
+        gameHeight / 2.0f - playerHeight / 2.0f,   // y
         playerWidth,
         playerHeight
     };
@@ -53,17 +54,29 @@ int main() {
 
         if (player.x < 0) player.x = 0;
         if (player.y < 0) player.y = 0;
-        if (player.x + player.width  > screenWidth)  player.x = screenWidth  - player.width;
-        if (player.y + player.height > screenHeight) player.y = screenHeight - player.height;
+        if (player.x + player.width  > gameWidth)  player.x = gameWidth  - player.width;
+        if (player.y + player.height > gameHeight) player.y = gameHeight - player.height; player.y = screenHeight - player.height;
+
+        const float windowWidth  = (float)GetScreenWidth();
+        const float windowHeight = (float)GetScreenHeight();
+        const float scaleToWindow = std::fmin(windowWidth / gameWidth, windowHeight / gameHeight);
+
+        Camera2D camera = {};
+        camera.zoom   = scaleToWindow;
+        camera.offset = Vector2{ (windowWidth  - gameWidth  * scaleToWindow) / 2.0f,    // centre the game
+                                 (windowHeight - gameHeight * scaleToWindow) / 2.0f };  // in the window
+        camera.target = Vector2{ 0.0f, 0.0f };
 
         BeginDrawing();
-            ClearBackground(RAYWHITE);
+           ClearBackground(BLACK);   // shows as black bars if the window's shape differs from the game's
+
+            BeginMode2D(camera);      // everything drawn until EndMode2D is scaled to fit the window
 
             // 1) Background first, so everything after it is drawn on top.
             //    It is stretched to fill the whole window, whatever size the picture is.
             if (backgroundLoaded) {
                 Rectangle bgSource = { 0.0f, 0.0f, (float)background.width, (float)background.height };
-                Rectangle bgDest   = { 0.0f, 0.0f, (float)screenWidth, (float)screenHeight };
+                Rectangle bgDest   = { 0.0f, 0.0f, gameWidth, gameHeight };
                 DrawTexturePro(background, bgSource, bgDest, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
             } else {
                 DrawText("Could not load assets/back.png", 10, 10, 20, RED);
@@ -83,6 +96,7 @@ int main() {
                 DrawRectangleRec(player, BLUE);
                 DrawText("Could not load assets/sprite.png", 10, 40, 20, RED);
             }
+            EndMode2D();
         EndDrawing();
     }
 
