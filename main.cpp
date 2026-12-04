@@ -61,7 +61,7 @@ int main() {
         if (player.x < 0) player.x = 0;
         if (player.y < 0) player.y = 0;
         if (player.x + player.width  > gameWidth)  player.x = gameWidth  - player.width;
-        if (player.y + player.height > gameHeight) player.y = gameHeight - player.height; player.y = screenHeight - player.height;
+        if (player.y + player.height > gameHeight) player.y = gameHeight - player.height; player.y = gameHeight - player.height;
 
         const float windowWidth  = (float)GetScreenWidth();
         const float windowHeight = (float)GetScreenHeight();
