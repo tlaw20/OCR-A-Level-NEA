@@ -1,5 +1,13 @@
 #include "raylib.h"
 #include <cmath>
+#include <vector>
+#include "Character.h"
+
+const float bandEdges[] = { 0.0f, 486.0f, 810.0f, 885.0f, 971.0f, 1080.0f };
+
+float BandMiddle(int band) {
+    return (bandEdges[band - 1] + bandEdges[band]) / 2.0f;
+}
 
 int main() {
 
@@ -21,93 +29,56 @@ int main() {
     const bool backgroundLoaded = (background.id != 0);
     const bool spriteLoaded = (sprite.id != 0);
 
-    const float scale = 1.0f;
-    const float playerWidth  = spriteLoaded ? sprite.width  * scale : 50.0f;
-    const float playerHeight = spriteLoaded ? sprite.height * scale : 50.0f;
-
-    const float bandEdges[] = { 0.0f, 486.0f, 810.0f, 885.0f, 971.0f, 1080.0f };
     const int walkBand = 3;
 
-    const float feetY = (bandEdges[walkBand - 1] + bandEdges[walkBand]) / 2.0f;
+    std::vector<Character> characters;
+    characters.emplace_back(sprite, gameWidth / 2.0f, BandMiddle(walkBand), 300.0f, KEY_A,    KEY_D);
+    characters.emplace_back(sprite, 1200.0f,          BandMiddle(4),        450.0f, KEY_LEFT, KEY_RIGHT, ORANGE);
 
-    Rectangle player = {
-        gameWidth  / 2.0f - playerWidth  / 2.0f,   // x
-        feetY - playerHeight,
-        playerWidth,
-        playerHeight
-    };
-
-    const float speed = 300.0f;
-    bool facingRight = true; 
-
-    while (!WindowShouldClose()) { 
-
-//        const int screenWidth  = GetScreenWidth();
-//        const int screenHeight = GetScreenHeight();
+    while (!WindowShouldClose()) {
 
         if (IsKeyPressed(KEY_F11)) ToggleBorderlessWindowed();
 
         float dt = GetFrameTime();
 
-        float moveX = 0.0f;
-        if (IsKeyDown(KEY_A)) moveX -= 1.0f;
-        if (IsKeyDown(KEY_D)) moveX += 1.0f;
+        for (Character& character : characters) {
+            character.Update(dt, gameWidth);
+        }
 
-        if (moveX > 0.0f) facingRight = true;
-        if (moveX < 0.0f) facingRight = false;
-
-        player.x += moveX * speed * dt;
-
-        if (player.x < 0) player.x = 0;
-        if (player.y < 0) player.y = 0;
-        if (player.x + player.width  > gameWidth)  player.x = gameWidth  - player.width;
-        if (player.y + player.height > gameHeight) player.y = gameHeight - player.height;
-        
         const float windowWidth  = (float)GetScreenWidth();
         const float windowHeight = (float)GetScreenHeight();
         const float scaleToWindow = std::fmin(windowWidth / gameWidth, windowHeight / gameHeight);
 
         Camera2D camera = {};
         camera.zoom   = scaleToWindow;
-        camera.offset = Vector2{ (windowWidth  - gameWidth  * scaleToWindow) / 2.0f,    // centre the game
-                                 (windowHeight - gameHeight * scaleToWindow) / 2.0f };  // in the window
+        camera.offset = Vector2{ (windowWidth  - gameWidth  * scaleToWindow) / 2.0f,    
+                                 (windowHeight - gameHeight * scaleToWindow) / 2.0f }; 
         camera.target = Vector2{ 0.0f, 0.0f };
 
         BeginDrawing();
-            ClearBackground(BLACK);   // shows as black bars if the window's shape differs from the game's
+            ClearBackground(BLACK);  
+            BeginMode2D(camera);     
 
-            BeginMode2D(camera);      // everything drawn until EndMode2D is scaled to fit the window
-
-            // 1) Background first, so everything after it is drawn on top.
-            //    It is stretched to fill the whole window, whatever size the picture is.
             if (backgroundLoaded) {
                 Rectangle bgSource = { 0.0f, 0.0f, (float)background.width, (float)background.height };
                 Rectangle bgDest   = { 0.0f, 0.0f, gameWidth, gameHeight };
                 DrawTexturePro(background, bgSource, bgDest, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
             } else {
-                DrawText("Could not load assets/back.png", 10, 10, 20, RED);
+                DrawText("Could not load assets/background.png", 10, 10, 20, RED);
             }
 
-            // 2) Then the player sprite, drawn where the player currently is
-            if (spriteLoaded) {
-                // A negative width flips the picture so it faces left
-                Rectangle source = {
-                    0.0f, 0.0f,
-                    facingRight ? (float)sprite.width : -(float)sprite.width,
-                    (float)sprite.height
-                };
-                DrawTexturePro(sprite, source, player, Vector2{ 0.0f, 0.0f }, 0.0f, WHITE);
-            } else {
-                // Fallback so you can see something is wrong: a blue box and a message
-                DrawRectangleRec(player, BLUE);
-                DrawText("Could not load assets/sprite.png", 10, 40, 20, RED);
+
+            for (const Character& character : characters) {
+                character.Draw();
+            }
+            if (!spriteLoaded) {
+                DrawText("Could not load assets/player.png", 10, 40, 20, RED);
             }
 
             EndMode2D();
         EndDrawing();
     }
 
-    // ---------- Cleanup: free the pictures' memory ----------
     UnloadTexture(background);
     UnloadTexture(sprite);
     CloseWindow();
