@@ -1,9 +1,10 @@
 #pragma once
 #include "raylib.h"
+#include "string"
 
 class Character {
 public:
-    Character(Texture2D texture, float startX, float feetY, float speed, int leftKey, int rightKey, Color tint = WHITE, float scale = 1.0f)
+    Character(Texture2D texture, float startX, float feetY, float speed, int leftKey, int rightKey, Color tint = WHITE, float scale = 1.0f, float Health, string CurState,)
         : texture_(texture), speed_(speed), leftKey_(leftKey), rightKey_(rightKey), tint_(tint)
     {
         const bool loaded = (texture.id != 0); 
