@@ -32,8 +32,8 @@ int main() {
     const int walkBand = 3;
 
     std::vector<Character> characters;
-    characters.emplace_back(sprite, gameWidth / 2.0f, BandMiddle(walkBand), 350.0f, KEY_A,    KEY_D, RED);
-    characters.emplace_back(sprite, 1200.0f,          BandMiddle(walkBand), 350.0f, KEY_J, KEY_L, BLUE);
+    characters.emplace_back(sprite, gameWidth / 2.0f, BandMiddle(walkBand), 350.0f, KEY_A,    KEY_D, 100.0f "Ready"RED);
+    characters.emplace_back(sprite, 1200.0f,          BandMiddle(walkBand), 350.0f, KEY_J, KEY_L, 100.0f "ready" BLUE);
 
     while (!WindowShouldClose()) {
 
